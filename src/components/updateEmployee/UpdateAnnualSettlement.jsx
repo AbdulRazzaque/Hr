@@ -45,6 +45,7 @@ const UpdateAnnualSettlement = ({update,showDialog,setShowDialog,ChangeRowData,g
     const [response1,response2,response3] =  await Promise.all([
   
       axios.get(`${config.baseUrl}/api/getEmployeeLeave/${value._id}`,{
+        params: { leaveType: "Annual" },
         headers:{Authorization: `Bearer ${config.accessToken}`},
       }),
       axios.get(`${config.baseUrl}/api/getEmployeeResume/${value._id}`,{

@@ -47,8 +47,11 @@ const getAllEmployeeData =()=>{
   
   },[])
 
+const isAnnualLeave = (leave) =>
+  leave?.leaveType?.trim().toLowerCase() === "annual";
+
 useEffect(() => {
-  if (leaveInfo?.leaveData?.leaveStartDate) {
+  if (isAnnualLeave(leaveInfo?.leaveData) && leaveInfo?.leaveData?.leaveStartDate) {
     setLeaveStartDate(dayjs(leaveInfo.leaveData.leaveStartDate));
   } else {
     setLeaveStartDate(null);
@@ -73,14 +76,17 @@ const onSubmit = async(data,{action})=>{
     formData.append("date",date)
 
       // formData.append("leaveStartDate",leaveInfo?.leaveData?.leaveStartDate ||leaveStartDate)
-      const startDate = leaveInfo?.leaveData?.leaveStartDate;
+      const startDate = isAnnualLeave(leaveInfo?.leaveData)
+        ? leaveInfo?.leaveData?.leaveStartDate
+        : null;
+      const finalLeaveStartDate = leaveStartDate || startDate;
 
-      if (!startDate && !leaveStartDate) {
+      if (!finalLeaveStartDate) {
         toast.error("Please select Leave Start Date");
         return;
       }
 
-      formData.append("leaveStartDate", startDate || leaveStartDate);
+      formData.append("leaveStartDate", finalLeaveStartDate);
 
       formData.append(
         "resumingVacation",
@@ -158,6 +164,7 @@ try{
   const [response1,response2,response3] =  await Promise.allSettled([
 
     axios.get(`${config.baseUrl}/api/getEmployeeLeave/${value._id}`,{
+      params: { leaveType: "Annual" },
       headers:{Authorization: `Bearer ${config.accessToken}`},
     }),
     axios.get(`${config.baseUrl}/api/getEmployeeResume/${value._id}`,{

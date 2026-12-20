@@ -30,6 +30,7 @@ import Annualsettelmentpdf from './components/Pdf/Annualsettelmentpdf';
 import Resumeofworkpdf from './components/Pdf/Resumeofworkpdf';
 import Rprenewalformpdf from './components/Pdf/Rprenewalformpdf';
 import Dashboard from './components/dashboard/Dashboard';
+import OverdueLeaveEmployees from './components/dashboard/OverdueLeaveEmployees';
 import Warning from './components/forms/Warning';
 
 import Login from './components/auth/Login';
@@ -79,6 +80,7 @@ function App() {
     <Switch> 
       <Route exact path="/" component={Login} />
     <ProtectedRoute exact path="/Dashboard" component={Dashboard} />
+    <ProtectedRoute exact path="/OverdueLeaveEmployees" component={OverdueLeaveEmployees} />
       <ProtectedRoute exact path="/Home" component={Home} />
 {/*---------------------------------------- Forms -------------------------------------- */}
       <ProtectedRoute exact path="/forms" component={Forms} />

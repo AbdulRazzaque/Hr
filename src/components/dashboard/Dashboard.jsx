@@ -18,7 +18,8 @@ function Dashboard() {
   const [display, setDisplay] = React.useState(false);
   const [activeEmployee,setActiveEmployee] = useState([])
   const [exitEmployee,setExitEmployee] = useState([])
-   const [rejoinedEmployees, setRejoinedEmployees] = useState([]);
+  const [rejoinedEmployees, setRejoinedEmployees] = useState([]);
+  const [overdueCount, setOverdueCount] = useState(0);
 
   const getTotalActiveEmployees =()=>{
     try {
@@ -50,10 +51,26 @@ function Dashboard() {
       console.error("Failed to fetch rejoined employees:", error);
     }
   };
+
+  const getOverdueLeaveCount = async () => {
+    try {
+      const response = await axios.get(
+        `${config.baseUrl}/api/getOverdueLeaveEmployees`,
+        {
+          headers: { Authorization: `Bearer ${config.accessToken}` },
+        }
+      );
+      setOverdueCount(response.data?.count || 0);
+    } catch (error) {
+      console.error("Failed to fetch overdue leave count:", error);
+    }
+  };
+
   useEffect(()=>{
     getTotalActiveEmployees();
     getTotalExitEmployees();
     getRejoinedEmployees();
+    getOverdueLeaveCount();
   },[])
   
   const cards = [
@@ -62,6 +79,7 @@ function Dashboard() {
     { title: "Rejoin Employee",count:rejoinedEmployees, icon: <ReplayIcon />, link: "/AllRejoinEmployee" },
     { title: "Employee Leave Report", icon: <NextWeekIcon />, link: "/Leavereport" },
     { title: "Employee Report", icon: <ReportIcon />, link: "/EmployeeReport" },
+    { title: "Overdue Leave Employees", count: overdueCount, icon: <EventBusyIcon />, link: "/OverdueLeaveEmployees" },
   ];
  return (
     <div className="row">

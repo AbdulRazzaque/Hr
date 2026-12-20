@@ -21,6 +21,7 @@ import DeleteResumeOfWork from "../deleteEmployee/DeleteResumeOfWork";
 const Resumeofworkinfo = () => {
   const [display, setDisplay] = React.useState(false);
   const [data,setData] = useState([])
+  const [lateCount, setLateCount] = useState(0)
   const employeeData = useSelector((state) => state.socket.messages)
   const [showDialog,setShowDialog]=useState(false)
   const [update,setUpdate]=useState([])
@@ -39,6 +40,7 @@ try {
   axios.get(`${config.baseUrl}/api/getEmployeeResumeinfo/${employeeData._id}`)
   .then(res=>{
     setData(res?.data?.employeeResume ||null)
+    setLateCount(res?.data?.lateCount || 0)
   }).catch((err) => console.error('Error fetching settlements:', err));
 } catch (error) {
   console.error('Unexpected error:', error);
@@ -105,6 +107,22 @@ useEffect(()=>{
                            <BusinessIcon className='icon'/>
                             <span> <span className='mx-1'>|</span>  {data[0]?.employeeId?.position}</span> 
                        </div>
+                   <div className="mt-2">
+                     <span
+                       style={{
+                         display: "inline-block",
+                         padding: "4px 12px",
+                         borderRadius: "999px",
+                         fontSize: "0.82rem",
+                         fontWeight: 700,
+                         backgroundColor: lateCount > 0 ? "#fee2e2" : "#ecfdf5",
+                         color: lateCount > 0 ? "#b91c1c" : "#0f766e",
+                         border: lateCount > 0 ? "1px solid #fecaca" : "1px solid #a7f3d0",
+                       }}
+                     >
+                       Total Late Resumes: {lateCount} {lateCount === 1 ? "Time" : "Times"}
+                     </span>
+                   </div>
                </div>
        
              </div>
@@ -142,7 +160,18 @@ useEffect(()=>{
                     <div className="col my-3 boxtextcontent" >{item.comment} </div>
                   </div>
                   <div className="col">
-      
+                    <div className="col my-3 boxtextheading">Resume Status</div>
+                    <div className="col my-3 boxtextcontent">
+                      {item?.overdueDays > 0 ? (
+                        <span style={{ color: "#b91c1c", fontWeight: 700 }}>
+                          Late by {item.overdueDays} {item.overdueDays === 1 ? "Day" : "Days"}
+                        </span>
+                      ) : (
+                        <span style={{ color: "#0f766e", fontWeight: 700 }}>
+                          On Time
+                        </span>
+                      )}
+                    </div>
                   </div>
                  
               </div>

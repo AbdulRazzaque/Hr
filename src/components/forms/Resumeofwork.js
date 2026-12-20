@@ -16,7 +16,7 @@ import axios from "axios";
 import config from "../auth/Config";
 import dayjs from "dayjs";
 import { Bounce, toast, ToastContainer } from "react-toastify";
-import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
+import { useHistory, useLocation } from "react-router-dom/cjs/react-router-dom.min";
 const Resumeofwork = () => {
   const [display, setDisplay] = React.useState(false);
   const [data, setData] = useState("");
@@ -34,6 +34,7 @@ const Resumeofwork = () => {
     
   } = useForm();
   const history = useHistory();
+  const location = useLocation();
   const getAllEmployeeData = () => {
     axios
       .get(`${config.baseUrl}/api/allEmployee`)
@@ -52,6 +53,13 @@ const Resumeofwork = () => {
     getAllEmployeeData();
   }, []);
 
+  useEffect(() => {
+    const preselectedEmployee = location?.state?.employee;
+    if (preselectedEmployee && preselectedEmployee._id) {
+      handleEmployee(null, preselectedEmployee);
+    }
+  }, [location?.state?.employee]);
+
   // post api
   const onSubmit = async (data, { action }) => {
     const formData = new FormData();
@@ -66,10 +74,21 @@ const Resumeofwork = () => {
         formData.append("leaveStartDate",leaveStartDate || leaveInfo?.leaveStartDate );
         formData.append("leaveEndDate",leaveEndDate|| leaveInfo?.leaveEndDate);
       }
+
+      const resumeFormData = new FormData();
+      for (const [key, val] of formData.entries()) {
+        resumeFormData.append(key, val);
+      }
+      if (leaveInfo?._id) {
+        resumeFormData.append("leaveId", leaveInfo._id);
+      }
+      if (leaveInfo?.leaveType) {
+        resumeFormData.append("leaveType", leaveInfo.leaveType);
+      }
      
       const response = await axios.post(
         `${config.baseUrl}/api/EmployeeResume`,
-        formData,
+        resumeFormData,
         { headers: { Authorization: `Bearer ${config.accessToken}` } }
       );
 
